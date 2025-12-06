@@ -1,71 +1,76 @@
 package com.benjamin.crudproducto;
 
-import android.content.Context;
 import android.content.Intent;
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteStatement;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 public class VerActivity extends AppCompatActivity {
+
+    TextView tvNombre, tvDesc, tvCodigo;
+    Button btnEditar, btnEliminar;
+    FirebaseFirestore db;
+    String idProducto;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_ver); // Crea este XML (antes era activity_detalle)
+        setContentView(R.layout.activity_ver);
 
-        SQLiteDatabase db = openOrCreateDatabase("BD_INVENTARIO", Context.MODE_PRIVATE, null);
+        db = FirebaseFirestore.getInstance();
 
-        // Recibir CODIGO
-        int codigo = getIntent().getIntExtra("CODIGO", 0);
+        // Recibir ID (String)
+        idProducto = getIntent().getStringExtra("ID_PRODUCTO");
 
-        TextView tvCodigo = findViewById(R.id.tv_ver_codigo);
-        TextView tvNombre = findViewById(R.id.tv_ver_nombre);
-        TextView tvDesc = findViewById(R.id.tv_ver_desc);
+        tvCodigo = findViewById(R.id.tv_ver_codigo);
+        tvNombre = findViewById(R.id.tv_ver_nombre);
+        tvDesc = findViewById(R.id.tv_ver_desc);
+        btnEditar = findViewById(R.id.btn_ir_editar);
+        btnEliminar = findViewById(R.id.btn_eliminar);
 
-        Button btnEditar = findViewById(R.id.btn_ir_editar);
-        Button btnEliminar = findViewById(R.id.btn_eliminar);
+        tvCodigo.setText("ID: " + idProducto);
 
-        // Cargar Datos
-        Cursor cursor = db.rawQuery("SELECT * FROM PRODUCTOS WHERE CODIGO = " + codigo, null);
-        if(cursor.moveToNext()){
-            tvCodigo.setText("Código: " + cursor.getInt(0));
-            tvNombre.setText(cursor.getString(1));
-            tvDesc.setText(cursor.getString(2));
-        }
+        // Cargar datos
+        db.collection("productos").document(idProducto).get()
+                .addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
+                    @Override
+                    public void onSuccess(DocumentSnapshot documentSnapshot) {
+                        if (documentSnapshot.exists()) {
+                            Producto p = documentSnapshot.toObject(Producto.class);
+                            tvNombre.setText("Nombre: " + p.getNombre());
+                            tvDesc.setText("Descripción: " + p.getDescripcion());
+                        }
+                    }
+                });
 
-        // 6. ELIMINAR (Punto 6: Eliminar y redireccionar a ListarActivity)
+        // Eliminar
         btnEliminar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                try {
-                    String sql = "DELETE FROM PRODUCTOS WHERE CODIGO = ?";
-                    SQLiteStatement stmt = db.compileStatement(sql);
-                    stmt.bindLong(1, codigo);
-                    stmt.execute();
-
-                    Toast.makeText(VerActivity.this, "Eliminado", Toast.LENGTH_SHORT).show();
-
-                    Intent intent = new Intent(VerActivity.this, ListarActivity.class);
-                    startActivity(intent);
-                    finish();
-                } catch (Exception e){
-                    e.printStackTrace();
-                }
+                db.collection("productos").document(idProducto).delete()
+                        .addOnSuccessListener(new OnSuccessListener<Void>() {
+                            @Override
+                            public void onSuccess(Void aVoid) {
+                                Toast.makeText(VerActivity.this, "Eliminado", Toast.LENGTH_SHORT).show();
+                                startActivity(new Intent(VerActivity.this, ListarActivity.class));
+                                finish();
+                            }
+                        });
             }
         });
 
-        // 5. EDITAR (Botón Editar redirige a EditarActivity)
+        // Editar
         btnEditar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(VerActivity.this, EditarActivity.class);
-                intent.putExtra("CODIGO", codigo);
+                intent.putExtra("ID_PRODUCTO", idProducto);
                 startActivity(intent);
             }
         });

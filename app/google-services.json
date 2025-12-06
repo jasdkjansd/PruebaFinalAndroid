@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1022818329232",
+    "project_id": "examenfinalandroid-9144f",
+    "storage_bucket": "examenfinalandroid-9144f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1022818329232:android:b32cf4a46003d9bef5ee15",
+        "android_client_info": {
+          "package_name": "com.benjamin.crudproducto"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAbAYQ9MkelB0N-Ie8qi1v8xFi1EFISYyQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
